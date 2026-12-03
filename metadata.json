@@ -1,0 +1,6 @@
+{
+  "name": "DIL BINGO",
+  "description": "Responsive dark-mode multiplayer 75-ball Bingo web app with 45-second shared intermissions, deterministic 1–300 cartellas, live auto-caller, and wallet tracking.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

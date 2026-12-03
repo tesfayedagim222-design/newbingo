@@ -1,0 +1,1081 @@
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>DIL BINGO</title>
+    <meta
+      name="description"
+      content="Responsive dark-mode multiplayer 75-ball Bingo web app with 45-second shared intermissions, deterministic 1–300 cartellas, live auto-caller, and wallet tracking."
+    />
+    <meta property="og:title" content="DIL BINGO" />
+    <meta
+      property="og:description"
+      content="Responsive dark-mode multiplayer 75-ball Bingo web app with 45-second shared intermissions, deterministic 1–300 cartellas, live auto-caller, and wallet tracking."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#0b1120" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="DIL BINGO" />
+
+    <link rel="manifest" href="/manifest.json" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/pwa-192x192.png" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Outfit:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <!-- Top Header -->
+      <header class="top-header" role="banner">
+        <a href="#game" class="brand-wordmark" id="brandHomeBtn" aria-label="DIL BINGO Home">
+          DIL BINGO
+        </a>
+        <div class="header-spacer" aria-hidden="true"></div>
+        <div class="header-actions">
+          <button
+            type="button"
+            class="rules-pill-btn install-pill-btn hidden"
+            id="installAppBtn"
+          >
+            Install
+          </button>
+          <button
+            type="button"
+            class="rules-pill-btn"
+            id="openSettingsBtn"
+            aria-haspopup="dialog"
+            aria-controls="settingsModal"
+          >
+            Settings
+          </button>
+          <button
+            type="button"
+            class="rules-pill-btn"
+            id="openRulesBtn"
+            aria-haspopup="dialog"
+            aria-controls="rulesModal"
+          >
+            Rules
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Viewport -->
+      <main class="main-content" id="mainContent">
+        <!-- TAB 1: GAME (Front Lobby + Multiplayer Room) -->
+        <section class="tab-panel active" id="panel-game" aria-label="Game">
+          <!-- 1A. Front Lobby Screen -->
+          <div id="lobbyView" class="lobby-view">
+            <div class="lobby-hero">
+              <p class="hero-subtitle">Welcome to</p>
+              <h1 class="hero-title">DIL BINGO</h1>
+              <p class="hero-caption">
+                75-Ball Multiplayer Arena · 45s Shared Intermissions · Cartellas 1–300
+              </p>
+            </div>
+
+            <div class="lobby-grid">
+              <section class="stake-card" aria-labelledby="stakeCardHeading">
+                <div class="stake-card-header">
+                  <h2 id="stakeCardHeading" class="stake-heading">CHOOSE YOUR STAKE</h2>
+                  <div class="gold-underline" aria-hidden="true"></div>
+                </div>
+
+                <div class="stake-chips" role="radiogroup" aria-label="Select stake amount">
+                  <button
+                    type="button"
+                    class="stake-chip active"
+                    data-stake="10"
+                    role="radio"
+                    aria-checked="true"
+                  >
+                    <span class="stake-chip-value tabular">10</span>
+                    <span class="stake-chip-unit">Credits</span>
+                  </button>
+                  <button
+                    type="button"
+                    class="stake-chip"
+                    data-stake="25"
+                    role="radio"
+                    aria-checked="false"
+                  >
+                    <span class="stake-chip-value tabular">25</span>
+                    <span class="stake-chip-unit">Credits</span>
+                  </button>
+                  <button
+                    type="button"
+                    class="stake-chip"
+                    data-stake="50"
+                    role="radio"
+                    aria-checked="false"
+                  >
+                    <span class="stake-chip-value tabular">50</span>
+                    <span class="stake-chip-unit">Credits</span>
+                  </button>
+                </div>
+
+                <button type="button" class="play-cta-btn" id="playCtaBtn">
+                  ▶ PLAY 10
+                </button>
+
+                <div class="wallet-readout">
+                  <span class="wallet-label">WALLET BALANCE</span>
+                  <span class="wallet-value tabular" id="lobbyWalletBalance">100</span>
+                </div>
+              </section>
+
+              <aside class="lobby-overview-card" aria-label="Room status overview">
+                <div class="overview-row">
+                  <span class="overview-label">Active Room</span>
+                  <span class="overview-val tabular" id="lobbyRoomNumber">Room #104</span>
+                </div>
+                <div class="overview-row">
+                  <span class="overview-label">Current Phase</span>
+                  <span class="overview-val" id="lobbyRoomPhase">45s Intermission</span>
+                </div>
+                <div class="overview-row">
+                  <span class="overview-label">Room Timer</span>
+                  <span class="overview-val tabular" id="lobbyRoomTimer">00:45</span>
+                </div>
+                <div class="overview-row">
+                  <span class="overview-label">Players</span>
+                  <span class="overview-val tabular" id="lobbyRoomPlayers">0 / 300</span>
+                </div>
+                <div class="overview-row">
+                  <span class="overview-label">Derash Pool</span>
+                  <span class="overview-val tabular overview-derash" id="lobbyRoomDerash">0 ETB</span>
+                </div>
+                <div class="overview-row">
+                  <span class="overview-label">Winning Patterns</span>
+                  <span class="overview-val overview-patterns">1 Line · 2 Lines · 4 Corners · X · Full House</span>
+                </div>
+                <div class="overview-note">
+                  Entering the room joins the shared cycle (up to 300 players). Lock any cartella 1–300 during the 45s intermission, then match called numbers (★ FREE) to win the Derash pool.
+                </div>
+              </aside>
+            </div>
+          </div>
+
+          <!-- 1B. Shared Multiplayer Room View -->
+          <div id="roomView" class="room-view hidden" aria-live="polite">
+            <!-- Room Status Bar (Back + Refresh + 4-stat bar) -->
+            <div class="room-header-stack">
+              <div class="room-action-bar">
+                <button type="button" class="room-pill-action" id="backToLobbyBtn">
+                  ← Back
+                </button>
+                <div class="room-action-right">
+                  <span class="conn-status-pill is-local" id="roomConnectionPill">LOCAL MODE</span>
+                  <span class="room-capacity-readout tabular" id="roomCapacityBadge">Players: 0 / 300</span>
+                  <button type="button" class="room-pill-action" id="refreshRoomBtn">
+                    ↻ Refresh
+                  </button>
+                </div>
+              </div>
+
+              <div class="room-stat-strip">
+                <div class="room-stat-box is-players">
+                  <span class="room-stat-label">PLAYERS</span>
+                  <span class="room-stat-value tabular" id="roomPlayersStat">0 / 300</span>
+                </div>
+                <div class="room-stat-box is-derash">
+                  <span class="room-stat-label">DERASH</span>
+                  <span class="room-stat-value tabular" id="roomDerashStat">0 ETB</span>
+                </div>
+                <div class="room-stat-box is-wallet">
+                  <span class="room-stat-label">WALLET</span>
+                  <span class="room-stat-value tabular" id="roomWalletBadge">100</span>
+                </div>
+                <div class="room-stat-box is-stake">
+                  <span class="room-stat-label">STAKE</span>
+                  <span class="room-stat-value tabular" id="roomStakeBadge">10</span>
+                </div>
+                <div class="room-stat-box is-timer" id="roomPhaseIndicator">
+                  <span class="room-stat-label" id="roomPhaseLabel">45s TIMER</span>
+                  <span class="room-stat-timer tabular" id="roomTimerDisplay">00:45</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Last Round Winner Showcase Banner -->
+            <div id="winnerShowcaseBanner" class="winner-showcase-banner hidden" role="status">
+              <span class="showcase-label">LAST WINNER</span>
+              <span class="showcase-text tabular" id="winnerShowcaseText">--</span>
+            </div>
+
+            <!-- PHASE 1: INTERMISSION (Cartella 1–300 Selection & Preview) -->
+            <div id="intermissionArena" class="intermission-arena">
+              <div class="eligible-patterns-note card-surface">
+                All 5 patterns active automatically:
+                <strong>Single Line · Two Lines · Four Corners · X-Pattern · Full House</strong>
+                (★ FREE)
+              </div>
+
+              <div class="intermission-layout">
+                <!-- Left/Main: Cartella Grid 1–300 -->
+                <section class="card-surface cartella-picker-section" aria-labelledby="pickerTitle">
+                  <div class="section-header-row">
+                    <div>
+                      <h2 id="pickerTitle" class="section-title">Select Cartella (1–300)</h2>
+                      <p class="section-sub tabular" id="roomPotSummary">
+                        Derash: 0 ETB · Red tiles are taken for this round
+                      </p>
+                    </div>
+                  </div>
+
+                  <div class="picker-toolbar">
+                    <div class="search-input-wrap">
+                      <label for="cartellaSearchInput" class="sr-only">Search cartella number 1 to 300</label>
+                      <input
+                        type="number"
+                        id="cartellaSearchInput"
+                        min="1"
+                        max="300"
+                        inputmode="numeric"
+                        placeholder="Search # (1–300)..."
+                        class="search-input tabular"
+                      />
+                      <button type="button" class="clear-search-btn hidden" id="clearSearchBtn" aria-label="Clear search">
+                        Clear
+                      </button>
+                    </div>
+                    <button type="button" class="secondary-btn" id="randomPreviewBtn">
+                      Random Available
+                    </button>
+                  </div>
+
+                  <!-- Status Legend (Not hue-only: swatches + explicit text labels) -->
+                  <div class="cartella-legend" aria-label="Cartella status legend">
+                    <span class="legend-item">
+                      <span class="legend-swatch swatch-available" aria-hidden="true"></span>
+                      <span>Available</span>
+                    </span>
+                    <span class="legend-item">
+                      <span class="legend-swatch swatch-previewing" aria-hidden="true"></span>
+                      <span>Previewing</span>
+                    </span>
+                    <span class="legend-item">
+                      <span class="legend-swatch swatch-placed" aria-hidden="true"></span>
+                      <span>Placed (You)</span>
+                    </span>
+                    <span class="legend-item">
+                      <span class="legend-swatch swatch-taken" aria-hidden="true"></span>
+                      <span>Taken</span>
+                    </span>
+                  </div>
+
+                  <!-- 1–300 Number Grid -->
+                  <div
+                    class="cartella-number-grid"
+                    id="cartellaNumberGrid"
+                    role="grid"
+                    aria-label="Cartellas 1 to 300"
+                  ></div>
+                </section>
+
+                <!-- Right/Bottom: Selected Cartella 5x5 Preview + Room Players -->
+                <aside class="intermission-sidebar">
+                  <section class="card-surface preview-panel" aria-labelledby="previewCardTitle">
+                    <div class="cartel-pill-wrap">
+                      <span id="previewCardTitle" class="cartel-pill-badge tabular">
+                        CARTEL #<span id="previewCartellaId">1</span>
+                      </span>
+                    </div>
+
+                    <p class="preview-status-text centered-status" id="previewStatusText">
+                      Available · Tap Place to lock
+                    </p>
+
+                    <!-- 5x5 BINGO Preview Grid -->
+                    <div class="cartel-card-frame">
+                      <div class="bingo-board preview-board" id="previewBingoGrid" aria-label="Cartella 5 by 5 preview"></div>
+                    </div>
+
+                    <div class="preview-actions">
+                      <button type="button" class="place-cartella-btn" id="placeCartellaBtn">
+                        Place Cartella #1
+                      </button>
+                      <button type="button" class="quick-topup-btn hidden" id="inlineTopUpBtn">
+                        Deposit Funds (Telebirr / CBE / Awash)
+                      </button>
+                    </div>
+
+                    <p class="locked-notice hidden" id="lockedRoundNotice">
+                      Your card is locked for this round. Waiting for the 45s intermission timer to finish.
+                    </p>
+                  </section>
+                </aside>
+              </div>
+            </div>
+
+            <!-- PHASE 2: LIVE GAME ARENA (Only your placed cartella shown; 1–300 grid hidden) -->
+            <div id="liveArena" class="live-arena hidden">
+              <!-- Live Game Header Strip: DERASH, PLAYERS, YOUR CARTELLA #, ELIGIBLE PATTERNS -->
+              <div class="live-arena-header" aria-label="Live game status">
+                <div class="live-header-stat is-derash">
+                  <span class="live-header-label">DERASH</span>
+                  <span class="live-header-value tabular" id="liveDerashValue">0 ETB</span>
+                </div>
+                <div class="live-header-stat">
+                  <span class="live-header-label">PLAYERS</span>
+                  <span class="live-header-value tabular" id="livePlayersHeaderValue">0 / 300</span>
+                </div>
+                <div class="live-header-stat is-card">
+                  <span class="live-header-label">YOUR CARTELLA</span>
+                  <span class="live-header-value tabular" id="liveHeaderCartellaId">--</span>
+                </div>
+                <button
+                  type="button"
+                  class="live-header-stat is-pattern live-patterns-toggle"
+                  id="livePatternsToggleBtn"
+                  aria-expanded="false"
+                  aria-controls="livePatternsLegend"
+                >
+                  <span class="live-header-label">
+                    ELIGIBLE WINNING PATTERNS
+                    <span class="live-patterns-caret" aria-hidden="true">▾</span>
+                  </span>
+                  <span class="live-header-value live-pattern-pill tabular" id="livePatternBadge">
+                    PATTERNS: ANY LINE • 2 LINES • 4 CORNERS • X • FULL HOUSE
+                  </span>
+                </button>
+              </div>
+
+              <!-- Collapsible Live Pattern Mini-Legend -->
+              <div
+                id="livePatternsLegend"
+                class="live-patterns-legend card-surface hidden"
+                aria-label="Eligible winning pattern shapes"
+              >
+                <div class="live-patterns-legend-head">
+                  <span class="live-patterns-legend-title">Eligible Winning Shapes (Center ★ = FREE)</span>
+                  <span class="live-patterns-legend-sub">All 5 patterns active automatically — first completed pattern wins</span>
+                </div>
+                <div class="pattern-shapes-strip" id="livePatternShapesStrip"></div>
+              </div>
+
+              <div class="live-layout">
+                <!-- Caller & Previous Called Numbers -->
+                <div class="live-caller-col">
+                  <!-- Latest Ball + Auto-Caller Controls -->
+                  <section class="card-surface caller-banner" aria-label="Live Bingo Caller">
+                    <div class="latest-ball-wrap">
+                      <div class="bingo-ball-visual" id="latestBallVisual" aria-live="assertive">
+                        <span class="ball-letter" id="latestBallLetter">--</span>
+                        <span class="ball-number tabular" id="latestBallNumber">--</span>
+                      </div>
+                      <div class="caller-info">
+                        <span class="caller-kicker">Latest Drawn Ball</span>
+                        <h2 class="caller-headline tabular" id="latestBallLabel">Waiting for first ball</h2>
+                        <div class="caller-meta tabular">
+                          <span id="ballsDrawnCount">0 / 75 Drawn</span>
+                          <span aria-hidden="true">·</span>
+                          <span id="nextDrawCountdown">Next ball in 3.5s</span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="auto-caller-badge">
+                      <span class="auto-caller-title">Automated Caller</span>
+                      <span class="auto-caller-sub tabular">Every 3.5s</span>
+                    </div>
+                  </section>
+
+                  <!-- Recent Called Strip -->
+                  <section class="card-surface recent-balls-card" aria-label="Recently called numbers">
+                    <div class="recent-header">
+                      <h3 class="mini-heading">Previous Called Numbers</h3>
+                      <button type="button" class="text-link-btn" id="toggleMasterBoardBtn">
+                        Show 1–75 Board
+                      </button>
+                    </div>
+                    <div class="recent-balls-strip" id="recentBallsStrip">
+                      <span class="empty-inline">No balls drawn yet</span>
+                    </div>
+                    <div class="master-board hidden" id="masterBoardGrid" aria-label="All 75 numbers board"></div>
+                  </section>
+                </div>
+
+                <!-- Player's Active 5x5 Cartella (ONLY this cartella is shown) -->
+                <section class="card-surface active-cartella-card" aria-labelledby="activeCartellaHeading">
+                  <div class="active-card-header">
+                    <div>
+                      <h3 id="activeCartellaHeading" class="section-title tabular">
+                        Your Cartella #<span id="liveCartellaId">--</span>
+                      </h3>
+                      <p class="section-sub" id="liveCardSubtitle">
+                        Tap numbers as they are called to mark your card.
+                      </p>
+                    </div>
+                    <button type="button" class="auto-daub-toggle" id="liveAutoDaubBtn" aria-pressed="false">
+                      Auto-Mark: Off
+                    </button>
+                  </div>
+
+                  <div id="spectatorBanner" class="spectator-banner hidden">
+                    Spectator Mode · You did not place a cartella before the round started. Watch the live draw and join the next 45s intermission!
+                  </div>
+
+                  <div class="bingo-board live-board" id="liveBingoGrid" aria-label="Your active 5 by 5 Bingo card"></div>
+
+                  <div class="claim-bar">
+                    <button type="button" class="claim-bingo-btn" id="claimBingoBtn">
+                      Claim BINGO
+                    </button>
+                  </div>
+                </section>
+              </div>
+            </div>
+
+            <!-- Live Quick Reactions Bar (Available in Room) -->
+            <div class="quick-reaction-bar card-surface" id="quickReactionBar" aria-label="Quick room reactions">
+              <span class="reaction-bar-label">Quick Cheer</span>
+              <div class="reaction-buttons-row">
+                <button type="button" class="reaction-btn" data-reaction="🔥" aria-label="Send fire reaction">🔥</button>
+                <button type="button" class="reaction-btn" data-reaction="🎉" aria-label="Send celebration reaction">🎉</button>
+                <button type="button" class="reaction-btn" data-reaction="👏" aria-label="Send applause reaction">👏</button>
+                <button type="button" class="reaction-btn" data-reaction="🍀" aria-label="Send lucky clover reaction">🍀</button>
+                <button type="button" class="reaction-btn is-phrase" data-reaction="Baga gammadde!">Baga gammadde!</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 2: SCORES -->
+        <section class="tab-panel" id="panel-scores" aria-label="Scores" hidden>
+          <div class="tab-container">
+            <div class="tab-page-header">
+              <h1 class="tab-title">Room Leaderboard</h1>
+              <p class="tab-desc">Top winners across recent DIL BINGO multiplayer rounds.</p>
+            </div>
+
+            <div class="stats-summary-grid" id="userScoreSummary"></div>
+
+            <section class="card-surface table-card" aria-label="Leaderboard table">
+              <div class="table-scroll">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Rank</th>
+                      <th>Player</th>
+                      <th class="num-col">Wins</th>
+                      <th class="num-col">Best Streak</th>
+                      <th class="num-col">Total Won</th>
+                    </tr>
+                  </thead>
+                  <tbody id="scoresTableBody"></tbody>
+                </table>
+              </div>
+            </section>
+          </div>
+        </section>
+
+        <!-- TAB 3: HISTORY -->
+        <section class="tab-panel" id="panel-history" aria-label="History" hidden>
+          <div class="tab-container">
+            <div class="tab-page-header header-with-filters">
+              <div>
+                <h1 class="tab-title">Match History</h1>
+                <p class="tab-desc">Completed rounds, placed cartellas, and verified winners.</p>
+              </div>
+              <div class="segmented-filter" role="group" aria-label="Filter history">
+                <button type="button" class="filter-btn active" data-history-filter="all">All</button>
+                <button type="button" class="filter-btn" data-history-filter="wins">Wins</button>
+                <button type="button" class="filter-btn" data-history-filter="losses">Losses</button>
+              </div>
+            </div>
+
+            <div class="history-list" id="historyList"></div>
+
+            <section class="card-surface" id="historyLedgerCard" aria-labelledby="historyLedgerHeading">
+              <div class="players-header">
+                <h2 id="historyLedgerHeading" class="section-title">Transaction Ledger</h2>
+                <span class="section-sub">DEPOSIT, STAKE, DERASH_WIN &amp; WITHDRAW</span>
+              </div>
+              <ul class="ledger-list" id="historyLedgerList"></ul>
+            </section>
+          </div>
+        </section>
+
+        <!-- TAB 4: WALLET -->
+        <section class="tab-panel" id="panel-wallet" aria-label="Wallet" hidden>
+          <div class="tab-container">
+            <div class="tab-page-header">
+              <h1 class="tab-title">Wallet</h1>
+              <p class="tab-desc">Deposit or withdraw ETB using Telebirr, CBE, CBE Birr, or Awash Bank.</p>
+            </div>
+
+            <div class="wallet-hero-card card-surface">
+              <div>
+                <span class="wallet-card-kicker">Available Balance</span>
+                <div class="wallet-hero-amount tabular">
+                  <span id="walletTabBalance">100</span> <span class="wallet-currency-tag">ETB</span>
+                </div>
+                <span class="wallet-card-sub">Ready for room entry (10, 25, 50 ETB stakes)</span>
+              </div>
+              <div class="wallet-mode-shortcuts">
+                <button type="button" class="wallet-shortcut-btn is-deposit" data-wallet-shortcut="deposit">
+                  + Deposit
+                </button>
+                <button type="button" class="wallet-shortcut-btn is-withdraw" data-wallet-shortcut="withdraw">
+                  Withdraw
+                </button>
+              </div>
+            </div>
+
+            <section class="card-surface wallet-transfer-card" id="walletTransferCard" aria-labelledby="transferHeading">
+              <div class="transfer-card-header">
+                <div>
+                  <h2 id="transferHeading" class="section-title">Deposit &amp; Withdraw</h2>
+                  <p class="section-sub">Choose your transaction type and payment provider.</p>
+                </div>
+                <div class="transfer-mode-switch" role="group" aria-label="Wallet transaction mode">
+                  <button type="button" class="transfer-mode-btn active" data-transfer-mode="deposit" aria-pressed="true">
+                    Deposit
+                  </button>
+                  <button type="button" class="transfer-mode-btn" data-transfer-mode="withdraw" aria-pressed="false">
+                    Withdraw
+                  </button>
+                </div>
+              </div>
+
+              <div class="payment-channel-section">
+                <span class="field-label">Payment Method</span>
+                <div class="payment-methods-grid" role="radiogroup" aria-label="Payment provider">
+                  <button type="button" class="payment-method-btn active" data-payment-method="telebirr" aria-checked="true" role="radio">
+                    <span class="pm-badge pm-telebirr">TB</span>
+                    <span class="pm-meta">
+                      <span class="pm-name">Telebirr</span>
+                      <span class="pm-type">Mobile Wallet</span>
+                    </span>
+                  </button>
+                  <button type="button" class="payment-method-btn" data-payment-method="cbe" aria-checked="false" role="radio">
+                    <span class="pm-badge pm-cbe">CBE</span>
+                    <span class="pm-meta">
+                      <span class="pm-name">CBE</span>
+                      <span class="pm-type">Bank Account</span>
+                    </span>
+                  </button>
+                  <button type="button" class="payment-method-btn" data-payment-method="cbe_birr" aria-checked="false" role="radio">
+                    <span class="pm-badge pm-cbe-birr">CB</span>
+                    <span class="pm-meta">
+                      <span class="pm-name">CBE Birr</span>
+                      <span class="pm-type">Mobile Money</span>
+                    </span>
+                  </button>
+                  <button type="button" class="payment-method-btn" data-payment-method="awash" aria-checked="false" role="radio">
+                    <span class="pm-badge pm-awash">AW</span>
+                    <span class="pm-meta">
+                      <span class="pm-name">Awash Bank</span>
+                      <span class="pm-type">Bank Account</span>
+                    </span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="transfer-guide-box" id="transferMethodGuide"></div>
+
+              <form id="walletTransferForm" class="transfer-form" novalidate>
+                <div class="form-field">
+                  <span class="field-label">Quick Amount (ETB)</span>
+                  <div class="amount-presets-row">
+                    <button type="button" class="preset-amount-btn tabular" data-transfer-amount="50">50</button>
+                    <button type="button" class="preset-amount-btn tabular active" data-transfer-amount="100">100</button>
+                    <button type="button" class="preset-amount-btn tabular" data-transfer-amount="250">250</button>
+                    <button type="button" class="preset-amount-btn tabular" data-transfer-amount="500">500</button>
+                    <button type="button" class="preset-amount-btn tabular" data-transfer-amount="1000">1,000</button>
+                  </div>
+                </div>
+
+                <div class="transfer-fields-grid">
+                  <div class="form-field">
+                    <label for="transferAmountInput" class="field-label">Amount (ETB)</label>
+                    <div class="input-with-unit">
+                      <input
+                        type="number"
+                        id="transferAmountInput"
+                        class="text-input tabular"
+                        min="10"
+                        max="100000"
+                        step="1"
+                        value="100"
+                        inputmode="numeric"
+                        placeholder="Min 10 ETB"
+                        required
+                      />
+                      <span class="input-unit-label">ETB</span>
+                    </div>
+                  </div>
+
+                  <div class="form-field">
+                    <label for="transferAccountInput" class="field-label" id="transferAccountLabel">
+                      Telebirr Phone Number
+                    </label>
+                    <input
+                      type="text"
+                      id="transferAccountInput"
+                      class="text-input tabular"
+                      maxlength="24"
+                      placeholder="e.g. 0912345678"
+                      autocomplete="off"
+                      required
+                    />
+                  </div>
+                </div>
+
+                <div class="form-field">
+                  <label for="transferReferenceInput" class="field-label" id="transferReferenceLabel">
+                    Transaction Reference / Sender Name
+                  </label>
+                  <input
+                    type="text"
+                    id="transferReferenceInput"
+                    class="text-input"
+                    maxlength="40"
+                    placeholder="e.g. FT26120984 or Sender Name"
+                    autocomplete="off"
+                    required
+                  />
+                </div>
+
+                <button type="submit" class="transfer-submit-btn is-deposit" id="submitTransferBtn">
+                  Deposit 100 ETB via Telebirr
+                </button>
+              </form>
+            </section>
+
+            <section class="card-surface" aria-labelledby="ledgerHeading">
+              <div class="players-header">
+                <h2 id="ledgerHeading" class="section-title">Recent Transactions</h2>
+              </div>
+              <ul class="ledger-list" id="walletLedgerList"></ul>
+            </section>
+          </div>
+        </section>
+
+        <!-- TAB 5: PROFILE -->
+        <section class="tab-panel" id="panel-profile" aria-label="Profile" hidden>
+          <div class="tab-container">
+            <div class="tab-page-header">
+              <h1 class="tab-title">Player Profile</h1>
+              <p class="tab-desc">Customize your table identity and gameplay preferences.</p>
+            </div>
+
+            <div class="profile-grid">
+              <section class="card-surface profile-card">
+                <div class="profile-avatar-row">
+                  <div class="profile-avatar-badge" id="profileAvatarPreview">Y</div>
+                  <div>
+                    <h2 class="section-title" id="profileNameHeading">You</h2>
+                    <p class="section-sub tabular" id="profileStatsLine">0 Wins · 0 Rounds Played</p>
+                    <p class="profile-player-id tabular hidden" id="profilePlayerIdBadge"></p>
+                  </div>
+                </div>
+
+                <form id="profileForm" class="profile-form">
+                  <div class="form-field">
+                    <label for="playerNameInput" class="field-label">Display Name</label>
+                    <input
+                      type="text"
+                      id="playerNameInput"
+                      maxlength="20"
+                      class="text-input"
+                      placeholder="Enter display name"
+                    />
+                  </div>
+
+                  <div class="form-field">
+                    <span class="field-label">Avatar Badge</span>
+                    <div class="avatar-icon-picker" id="avatarIconPicker" role="radiogroup" aria-label="Choose avatar badge">
+                      <button type="button" class="avatar-icon-btn active" data-avatar-icon="initial" role="radio" aria-checked="true" aria-label="Use name initial">
+                        Aa
+                      </button>
+                      <button type="button" class="avatar-icon-btn" data-avatar-icon="👑" role="radio" aria-checked="false" aria-label="Crown badge">
+                        👑
+                      </button>
+                      <button type="button" class="avatar-icon-btn" data-avatar-icon="⭐" role="radio" aria-checked="false" aria-label="Star badge">
+                        ⭐
+                      </button>
+                      <button type="button" class="avatar-icon-btn" data-avatar-icon="🍀" role="radio" aria-checked="false" aria-label="Clover badge">
+                        🍀
+                      </button>
+                      <button type="button" class="avatar-icon-btn" data-avatar-icon="💎" role="radio" aria-checked="false" aria-label="Diamond badge">
+                        💎
+                      </button>
+                      <button type="button" class="avatar-icon-btn" data-avatar-icon="🎯" role="radio" aria-checked="false" aria-label="Target badge">
+                        🎯
+                      </button>
+                    </div>
+                  </div>
+
+                  <div class="form-field">
+                    <span class="field-label">Avatar Color</span>
+                    <div class="avatar-color-picker" id="avatarColorPicker">
+                      <button type="button" class="color-dot active" data-color="#10b981" aria-label="Emerald"></button>
+                      <button type="button" class="color-dot" data-color="#f59e0b" aria-label="Gold"></button>
+                      <button type="button" class="color-dot" data-color="#38bdf8" aria-label="Sky"></button>
+                      <button type="button" class="color-dot" data-color="#fb7185" aria-label="Rose"></button>
+                      <button type="button" class="color-dot" data-color="#a78bfa" aria-label="Violet"></button>
+                    </div>
+                  </div>
+
+                  <button type="submit" class="secondary-btn save-profile-btn">Save Profile</button>
+                </form>
+
+                <div class="career-stats-section" aria-label="Personal career statistics">
+                  <h3 class="career-stats-title">Personal Career Stats</h3>
+                  <div class="career-stats-grid" id="profileCareerStats"></div>
+                </div>
+              </section>
+
+              <section class="card-surface preferences-card">
+                <h2 class="section-title">Gameplay Preferences</h2>
+                <div class="pref-row">
+                  <div>
+                    <div class="pref-title">Voice Ball Callout</div>
+                    <div class="pref-desc">Speak called balls aloud (e.g. B-12, O-75) via speech synthesis</div>
+                  </div>
+                  <button type="button" class="toggle-switch active" id="voicePrefToggle" aria-pressed="true">
+                    On
+                  </button>
+                </div>
+                <div class="pref-row">
+                  <div>
+                    <div class="pref-title">Caller & Win Sound Effects</div>
+                    <div class="pref-desc">Synthesized tones when balls draw or BINGO hits</div>
+                  </div>
+                  <button type="button" class="toggle-switch active" id="soundPrefToggle" aria-pressed="true">
+                    On
+                  </button>
+                </div>
+                <div class="pref-row">
+                  <div>
+                    <div class="pref-title">Default Auto-Mark in Live Game</div>
+                    <div class="pref-desc">Auto-mark called numbers &amp; claim BINGO automatically on win</div>
+                  </div>
+                  <button type="button" class="toggle-switch" id="autoDaubPrefToggle" aria-pressed="false">
+                    Off
+                  </button>
+                </div>
+                <div class="settings-ws-block profile-ws-block">
+                  <div class="settings-ws-head">
+                    <div class="ws-title-row">
+                      <div class="pref-title">Multiplayer Server URL</div>
+                      <span class="conn-status-pill is-local" id="profileConnectionPill">LOCAL MODE</span>
+                    </div>
+                    <div class="pref-desc" id="profileWsStatusText">Local simulation active</div>
+                  </div>
+                  <form id="profileWsForm" class="settings-ws-form">
+                    <label for="profileWsUrlInput" class="sr-only">Multiplayer Server URL</label>
+                    <input
+                      type="url"
+                      id="profileWsUrlInput"
+                      class="text-input settings-ws-input"
+                      placeholder="wss://your-app.run.app/ws"
+                      autocomplete="off"
+                      spellcheck="false"
+                    />
+                    <button type="submit" class="secondary-btn settings-ws-btn" id="profileWsSaveBtn">
+                      Connect
+                    </button>
+                  </form>
+                </div>
+                <div class="pref-row danger-row">
+                  <div>
+                    <div class="pref-title">Reset Demo Progress</div>
+                    <div class="pref-desc">Restore wallet to 100 credits and clear match history</div>
+                  </div>
+                  <button type="button" class="danger-outline-btn" id="resetDataBtn">
+                    Reset
+                  </button>
+                </div>
+              </section>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <!-- Bottom 5-Tab Navigation Bar -->
+      <nav class="bottom-nav" aria-label="Primary Navigation">
+        <button type="button" class="bottom-nav-item active" data-tab="game" aria-current="page">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="3" width="18" height="18" rx="3" />
+            <path d="M3 9h18M3 15h18M9 3v18M15 3v18" />
+          </svg>
+          <span class="nav-label">GAME</span>
+        </button>
+
+        <button type="button" class="bottom-nav-item" data-tab="scores">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" />
+            <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" />
+            <path d="M4 22h16" />
+            <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22" />
+            <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22" />
+            <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" />
+          </svg>
+          <span class="nav-label">SCORES</span>
+        </button>
+
+        <button type="button" class="bottom-nav-item" data-tab="history">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="9" />
+            <polyline points="12 7 12 12 15 15" />
+          </svg>
+          <span class="nav-label">HISTORY</span>
+        </button>
+
+        <button type="button" class="bottom-nav-item" data-tab="wallet">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1" />
+            <path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4" />
+          </svg>
+          <span class="nav-label">WALLET</span>
+        </button>
+
+        <button type="button" class="bottom-nav-item" data-tab="profile">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="8" r="4" />
+            <path d="M20 21a8 8 0 1 0-16 0" />
+          </svg>
+          <span class="nav-label">PROFILE</span>
+        </button>
+      </nav>
+    </div>
+
+    <!-- Settings Modal -->
+    <div class="modal-backdrop hidden" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h2 id="settingsModalTitle" class="modal-title">Room &amp; Audio Settings</h2>
+          <button type="button" class="modal-close-btn" id="closeSettingsBtn" aria-label="Close settings">
+            Close
+          </button>
+        </div>
+        <div class="modal-body settings-body">
+          <div class="pref-row">
+            <div>
+              <div class="pref-title">Voice Callout</div>
+              <div class="pref-desc">Speak drawn balls aloud cleanly without overlapping</div>
+            </div>
+            <button type="button" class="toggle-switch active" id="settingsVoiceToggle" aria-pressed="true">
+              On
+            </button>
+          </div>
+          <div class="pref-row">
+            <div>
+              <div class="pref-title">Caller &amp; Win Chimes</div>
+              <div class="pref-desc">Subtle synthesized tones on ball draws and wins</div>
+            </div>
+            <button type="button" class="toggle-switch active" id="settingsSoundToggle" aria-pressed="true">
+              On
+            </button>
+          </div>
+          <div class="pref-row">
+            <div>
+              <div class="pref-title">Auto-Mark &amp; Auto-Claim</div>
+              <div class="pref-desc">Automatically mark called numbers and claim BINGO when a line completes</div>
+            </div>
+            <button type="button" class="toggle-switch" id="settingsAutoDaubToggle" aria-pressed="false">
+              Off
+            </button>
+          </div>
+          <div class="pref-row hidden" id="settingsInstallRow">
+            <div>
+              <div class="pref-title">Install App</div>
+              <div class="pref-desc" id="settingsInstallDesc">Add DIL BINGO to your home screen for full-screen play</div>
+            </div>
+            <button type="button" class="rules-pill-btn install-pill-btn" id="settingsInstallBtn">
+              Install
+            </button>
+          </div>
+          <div class="settings-ws-block">
+            <div class="settings-ws-head">
+              <div class="ws-title-row">
+                <div class="pref-title">Multiplayer Server URL</div>
+                <span class="conn-status-pill is-local" id="settingsConnectionPill">LOCAL MODE</span>
+              </div>
+              <div class="pref-desc" id="settingsWsStatusText">Local simulation active</div>
+            </div>
+            <form id="settingsWsForm" class="settings-ws-form">
+              <label for="settingsWsUrlInput" class="sr-only">Multiplayer Server URL</label>
+              <input
+                type="url"
+                id="settingsWsUrlInput"
+                class="text-input settings-ws-input"
+                placeholder="wss://your-app.run.app/ws"
+                autocomplete="off"
+                spellcheck="false"
+              />
+              <button type="submit" class="secondary-btn settings-ws-btn" id="settingsWsSaveBtn">
+                Connect
+              </button>
+            </form>
+          </div>
+          <div class="settings-topup-block">
+            <div class="settings-topup-head">
+              <div>
+                <div class="pref-title">Quick Wallet Top-Up</div>
+                <div class="pref-desc tabular">Balance: <strong id="settingsWalletBalance">100</strong> ETB</div>
+              </div>
+            </div>
+            <div class="settings-topup-chips">
+              <button type="button" class="settings-topup-btn tabular" data-settings-topup="25">+25 ETB</button>
+              <button type="button" class="settings-topup-btn tabular" data-settings-topup="50">+50 ETB</button>
+              <button type="button" class="settings-topup-btn is-primary tabular" data-settings-topup="100">+100 ETB</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- iOS Install Guide Modal -->
+    <div class="modal-backdrop hidden" id="iosInstallModal" role="dialog" aria-modal="true" aria-labelledby="iosInstallTitle">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h2 id="iosInstallTitle" class="modal-title">Install DIL BINGO</h2>
+          <button type="button" class="modal-close-btn" id="closeIosInstallBtn" aria-label="Close install guide">
+            Close
+          </button>
+        </div>
+        <div class="modal-body rules-body">
+          <div class="rule-step">
+            <span class="rule-num tabular">01</span>
+            <div>
+              <h3>Tap Safari Share</h3>
+              <p>Tap the Share icon in your iPhone or iPad Safari toolbar.</p>
+            </div>
+          </div>
+          <div class="rule-step">
+            <span class="rule-num tabular">02</span>
+            <div>
+              <h3>Add to Home Screen</h3>
+              <p>Scroll down and select Add to Home Screen to launch DIL BINGO in full-screen standalone mode.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Rules Modal -->
+    <div class="modal-backdrop hidden" id="rulesModal" role="dialog" aria-modal="true" aria-labelledby="rulesModalTitle">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h2 id="rulesModalTitle" class="modal-title">DIL BINGO Rules</h2>
+          <button type="button" class="modal-close-btn" id="closeRulesBtn" aria-label="Close rules">
+            Close
+          </button>
+        </div>
+        <div class="modal-body rules-body">
+          <div class="rule-step">
+            <span class="rule-num tabular">01</span>
+            <div>
+              <h3>Room Cycle (45s &amp; 3.5s)</h3>
+              <p>Pick a stake (10, 25, or 50) in the lobby and tap PLAY. Lock any Cartella from 1–300 during the shared 45-second intermission. At 00:00, the automated caller draws balls from 1–75 every 3.5 seconds across B (1–15), I (16–30), N (31–45 + ★), G (46–60), and O (61–75).</p>
+            </div>
+          </div>
+          <div class="rule-step">
+            <span class="rule-num tabular">02</span>
+            <div class="rule-step-content">
+              <h3>Official Winning Patterns (★ FREE)</h3>
+              <p>Complete any of these 5 patterns on called numbers — the center star (★) counts as FREE automatically:</p>
+              <div class="pattern-shapes-strip is-compact" id="rulesPatternShapesStrip" aria-label="Visual guide to the 5 official winning patterns"></div>
+            </div>
+          </div>
+          <div class="rule-step">
+            <span class="rule-num tabular">03</span>
+            <div>
+              <h3>Fair Play &amp; Derash Prize Pool</h3>
+              <p>Up to 300 players can compete per round. The dynamic DERASH prize pool equals 80% of all placed stakes (20% house fee), with a guaranteed winner every round.</p>
+            </div>
+          </div>
+          <div class="rule-step">
+            <span class="rule-num tabular">04</span>
+            <div>
+              <h3>Marking &amp; BINGO Claim</h3>
+              <p>Tap called numbers manually or toggle Auto-Mark On to daub automatically and submit a verified BINGO claim the instant a winning pattern completes.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Celebration / Winner Showcase Modal -->
+    <div
+      class="modal-backdrop hidden"
+      id="winnerModal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="winnerModalTitle"
+    >
+      <div class="modal-card winner-modal-card">
+        <div class="winner-showcase">
+          <div class="winner-trophy" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" />
+              <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" />
+              <path d="M4 22h16" />
+              <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22" />
+              <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22" />
+              <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" />
+            </svg>
+          </div>
+          <p class="winner-kicker" id="winnerKicker">BINGO VERIFIED</p>
+          <h2 id="winnerModalTitle" class="winner-name">Player Won!</h2>
+          <p class="winner-subtitle tabular" id="winnerSubtitle">Winning Cartella #42</p>
+
+          <div class="winner-pattern-badge" id="winnerPatternBadge">
+            <span class="winner-pattern-kicker">WINNING PATTERN</span>
+            <span class="winner-pattern-value tabular" id="winnerPatternValue">Single Line · Row 3</span>
+          </div>
+
+          <div class="winner-prize-box">
+            <span class="prize-label">DERASH PRIZE</span>
+            <span class="prize-value tabular" id="winnerPrizeValue">+0 ETB</span>
+          </div>
+
+          <div class="winner-card-mini-wrap">
+            <div class="winner-card-mini-head" aria-hidden="true">
+              <span>B</span><span>I</span><span>N</span><span>G</span><span>O</span>
+            </div>
+            <div class="winner-card-mini" id="winnerCardMini"></div>
+          </div>
+
+          <p class="next-intermission-note tabular" id="winnerNextCountdown">
+            Next 45s intermission running: 00:45
+          </p>
+
+          <button type="button" class="play-cta-btn winner-continue-btn" id="closeWinnerModalBtn">
+            Enter Next Intermission
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Floating Quick Reaction Stage (non-blocking) -->
+    <div class="reaction-stage" id="reactionStage" aria-hidden="true"></div>
+
+    <!-- Offline Connectivity Indicator -->
+    <div class="offline-banner hidden" id="offlineBanner" role="status" aria-live="polite">
+      <span class="offline-dot" aria-hidden="true"></span>
+      <span>Offline Mode — Cached app active</span>
+    </div>
+
+    <!-- Non-blocking Toast Feedback -->
+    <div class="toast-region" id="toastRegion" aria-live="polite" aria-atomic="true"></div>
+
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>
